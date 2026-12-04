@@ -3,6 +3,7 @@ package httpx
 import (
 	"errors"
 	"reflect"
+	"strconv"
 	"strings"
 
 	"github.com/go-playground/validator/v10"
@@ -19,6 +20,12 @@ var validate = func() *validator.Validate {
 		}
 		return name
 	})
+	if err := v.RegisterValidation("maxbytes", func(fl validator.FieldLevel) bool {
+		n, err := strconv.Atoi(fl.Param())
+		return err == nil && len(fl.Field().String()) <= n
+	}); err != nil {
+		panic(err)
+	}
 	return v
 }()
 
@@ -62,6 +69,8 @@ func messageFor(fe validator.FieldError) string {
 		return "must be at least " + fe.Param() + " characters"
 	case "max":
 		return "must be at most " + fe.Param() + " characters"
+	case "maxbytes":
+		return "must be at most " + fe.Param() + " bytes"
 	default:
 		return "is invalid"
 	}
