@@ -27,6 +27,9 @@ func main() {
 }
 func run(log *slog.Logger) error {
 	cfg := config.Load()
+	if err := cfg.Validate(); err != nil {
+		return fmt.Errorf("config: %w", err)
+	}
 
 	db, err := database.NewPostgres(cfg)
 	if err != nil {
@@ -39,7 +42,10 @@ func run(log *slog.Logger) error {
 	}()
 
 	// Composition root: outbound -> application -> inbound
-	app := bootstrap.NewApp(db, log)
+	app, err := bootstrap.NewApp(cfg, db, log)
+	if err != nil {
+		return fmt.Errorf("bootstrap: %w", err)
+	}
 
 	// รอสัญญาณ SIGINT (Ctrl+C) / SIGTERM (docker stop, k8s)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
