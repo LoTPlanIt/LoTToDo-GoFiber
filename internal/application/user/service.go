@@ -4,9 +4,6 @@ import (
 	"LoTToDo-GoFiber/internal/application/user/port"
 	domain "LoTToDo-GoFiber/internal/domain/user"
 	"context"
-	"errors"
-
-	"golang.org/x/crypto/bcrypt"
 )
 
 type service struct {
@@ -19,30 +16,6 @@ func NewService(repo port.UserRepository) port.UserService {
 }
 
 /* ----------------------------- Business Logic ----------------------------- */
-func (s *service) Register(ctx context.Context, cmd port.RegisterCommand) (*domain.User, error) {
-	_, err := s.repo.FindByEmail(ctx, cmd.Email)
-	switch {
-	case err == nil:
-		return nil, domain.ErrEmailTaken
-	case !errors.Is(err, domain.ErrNotFound):
-		return nil, err
-	}
-
-	hashed, err := bcrypt.GenerateFromPassword([]byte(cmd.Password), bcrypt.DefaultCost)
-	if err != nil {
-		return nil, err
-	}
-
-	u, err := domain.New(cmd.Name, cmd.Email, string(hashed))
-	if err != nil {
-		return nil, err
-	}
-
-	if err := s.repo.Create(ctx, u); err != nil {
-		return nil, err
-	}
-	return u, nil
-}
 
 func (s *service) GetAll(ctx context.Context) ([]*domain.User, error) {
 	return s.repo.FindAll(ctx)
