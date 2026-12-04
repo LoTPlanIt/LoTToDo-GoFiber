@@ -8,25 +8,15 @@ import (
 	"github.com/gofiber/fiber/v2"
 )
 
-type UserHandler struct{ svc port.UserService }
+type UserHandler struct {
+	svc  port.UserService
+	auth fiber.Handler
+}
 
 func (h *UserHandler) ErrorMapper() httpx.ErrorMapper { return MapError }
 
-func NewUserHandler(svc port.UserService) *UserHandler {
-	return &UserHandler{svc: svc}
-}
-
-func (h *UserHandler) Register(c *fiber.Ctx) error {
-	req, err := httpx.BindAndValidate[RegisterRequest](c)
-	if err != nil {
-		return err
-	}
-
-	u, err := h.svc.Register(c.UserContext(), req.toInput())
-	if err != nil {
-		return err
-	}
-	return httpx.Created(c, toUserResponse(u))
+func NewUserHandler(svc port.UserService, auth fiber.Handler) *UserHandler {
+	return &UserHandler{svc: svc, auth: auth}
 }
 
 func (h *UserHandler) GetAll(c *fiber.Ctx) error {
