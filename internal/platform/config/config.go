@@ -1,7 +1,9 @@
 package config
 
 import (
+	"errors"
 	"os"
+	"time"
 
 	"github.com/joho/godotenv"
 )
@@ -14,11 +16,21 @@ func get(key, def string) string {
 	return def
 }
 
+func getDuration(key, def string) time.Duration {
+	d, err := time.ParseDuration(get(key, def))
+	if err != nil {
+		d, _ = time.ParseDuration(def)
+	}
+	return d
+}
+
 /* -------------------------------------------------------------------------- */
 
 type Config struct {
-	Port string
-	DB   DB
+	Port      string
+	DB        DB
+	JWTSecret string
+	JWTTTL    time.Duration
 }
 
 type DB struct {
@@ -38,5 +50,17 @@ func Load() *Config {
 			Name:     get("DB_NAME", "myapp"),
 			SSLMode:  get("DB_SSLMODE", "disable"),
 		},
+		JWTSecret: get("JWT_SECRET", "test"),
+		JWTTTL:    getDuration("JWT_TTL", "60m"),
 	}
+}
+
+func (c *Config) Validate() error {
+	if len(c.JWTSecret) < 32 {
+		return errors.New("JWT_SECRET must be at least 32 characters")
+	}
+	if c.JWTTTL <= 0 {
+		return errors.New("JWT_TTL must be positive")
+	}
+	return nil
 }
