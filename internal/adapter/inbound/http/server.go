@@ -19,11 +19,19 @@ type ErrorMapperProvider interface {
 	ErrorMapper() httpx.ErrorMapper
 }
 
-func NewApp(log *slog.Logger, registrars ...RouteRegistrar) *fiber.App {
+type Group struct {
+	Prefix     string
+	Middleware []fiber.Handler
+	Registrars []RouteRegistrar
+}
+
+func NewApp(log *slog.Logger, groups ...Group) *fiber.App {
 	var mappers []httpx.ErrorMapper
-	for _, r := range registrars {
-		if p, ok := r.(ErrorMapperProvider); ok {
-			mappers = append(mappers, p.ErrorMapper())
+	for _, g := range groups {
+		for _, r := range g.Registrars {
+			if p, ok := r.(ErrorMapperProvider); ok {
+				mappers = append(mappers, p.ErrorMapper())
+			}
 		}
 	}
 
@@ -34,9 +42,11 @@ func NewApp(log *slog.Logger, registrars ...RouteRegistrar) *fiber.App {
 		return c.JSON(fiber.Map{"status": "ok"})
 	})
 
-	api := app.Group("/api/v1")
-	for _, r := range registrars {
-		r.RegisterRoutes(api)
+	for _, g := range groups {
+		api := app.Group(g.Prefix, g.Middleware...)
+		for _, r := range g.Registrars {
+			r.RegisterRoutes(api)
+		}
 	}
 	return app
 }
