@@ -2,9 +2,9 @@ package bootstrap
 
 import (
 	httpadapter "LoTToDo-GoFiber/internal/adapter/inbound/http"
-	"LoTToDo-GoFiber/internal/adapter/inbound/http/authhttp"
 	"LoTToDo-GoFiber/internal/adapter/inbound/http/middleware"
-	"LoTToDo-GoFiber/internal/adapter/inbound/http/userhttp"
+	authv1 "LoTToDo-GoFiber/internal/adapter/inbound/http/v1/authhttp"
+	userv1 "LoTToDo-GoFiber/internal/adapter/inbound/http/v1/userhttp"
 	"LoTToDo-GoFiber/internal/adapter/outbound/persistence/gorm/gormx"
 	"LoTToDo-GoFiber/internal/platform/config"
 	"log/slog"
@@ -27,8 +27,13 @@ func NewApp(cfg *config.Config, db *gorm.DB, log *slog.Logger) (*fiber.App, erro
 
 	return httpadapter.NewApp(
 		log,
-		authhttp.NewAuthHandler(svcs.Auth),
-		userhttp.NewUserHandler(svcs.User, authMW),
-		// producthttp.NewProductHandler(svcs.Product),
+		httpadapter.Group{
+			Prefix: "/api/v1",
+			Registrars: []httpadapter.RouteRegistrar{
+				authv1.NewAuthHandler(svcs.Auth),
+				userv1.NewUserHandler(svcs.User, authMW),
+				// producthttp.NewProductHandler(svcs.Product),
+			},
+		},
 	), nil
 }
