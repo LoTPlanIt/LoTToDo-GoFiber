@@ -8,7 +8,7 @@ import (
 
 /* --------------------------------- Command -------------------------------- */
 type RegisterCommand struct {
-	Name     string
+	Username string
 	Email    string
 	Password string
 }

@@ -5,7 +5,7 @@ import "LoTToDo-GoFiber/internal/domain/user"
 func userToEntity(m *UserModel) *user.User {
 	return &user.User{
 		ID:        m.ID,
-		Name:      m.Name,
+		Username:  m.Username,
 		Email:     m.Email,
 		Password:  m.Password,
 		CreatedAt: m.CreatedAt,
@@ -15,7 +15,7 @@ func userToEntity(m *UserModel) *user.User {
 func userToModel(u *user.User) *UserModel {
 	return &UserModel{
 		ID:       u.ID,
-		Name:     u.Name,
+		Username: u.Username,
 		Email:    u.Email,
 		Password: u.Password,
 	}

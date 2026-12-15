@@ -6,18 +6,18 @@ import (
 )
 
 type RegisterRequest struct {
-	Name     string `json:"name" validate:"required,max=100"`
+	Username string `json:"username" validate:"required,min=3,max=30"`
 	Email    string `json:"email" validate:"required,email"`
 	Password string `json:"password" validate:"required,min=8,maxbytes=72"`
 }
 
 func (r *RegisterRequest) Normalize() {
-	r.Name = strings.TrimSpace(r.Name)
+	r.Username = strings.TrimSpace(r.Username)
 	r.Email = strings.ToLower(strings.TrimSpace(r.Email))
 }
 
 func (r RegisterRequest) toCommand() authport.RegisterCommand {
-	return authport.RegisterCommand{Name: r.Name, Email: r.Email, Password: r.Password}
+	return authport.RegisterCommand{Username: r.Username, Email: r.Email, Password: r.Password}
 }
 
 type LoginRequest struct {

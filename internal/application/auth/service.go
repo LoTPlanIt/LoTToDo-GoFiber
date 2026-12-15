@@ -56,7 +56,7 @@ func (s *Service) Register(ctx context.Context, cmd port.RegisterCommand) (*user
 	}
 
 	u := &userdomain.User{
-		Name:     cmd.Name,
+		Username: cmd.Username,
 		Email:    cmd.Email,
 		Password: hash,
 	}

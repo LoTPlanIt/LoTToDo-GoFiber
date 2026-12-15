@@ -8,13 +8,13 @@ import (
 
 type RegisterResponse struct {
 	ID        uint      `json:"id"`
-	Name      string    `json:"name"`
+	Username  string    `json:"username"`
 	Email     string    `json:"email"`
 	CreatedAt time.Time `json:"created_at"`
 }
 
 func toRegisterResponse(u *userdomain.User) RegisterResponse {
-	return RegisterResponse{ID: u.ID, Name: u.Name, Email: u.Email, CreatedAt: u.CreatedAt}
+	return RegisterResponse{ID: u.ID, Username: u.Username, Email: u.Email, CreatedAt: u.CreatedAt}
 }
 
 type LoginResponse struct {
