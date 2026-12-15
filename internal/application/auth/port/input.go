@@ -14,8 +14,8 @@ type RegisterCommand struct {
 }
 
 type LoginCommand struct {
-	Email    string
-	Password string
+	Identifier string
+	Password   string
 }
 
 /* --------------------------------- Result --------------------------------- */

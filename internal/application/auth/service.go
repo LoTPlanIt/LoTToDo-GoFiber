@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 )
 
 type Service struct {
@@ -28,7 +29,7 @@ func NewService(users port.UserStore, hasher port.PasswordHasher, tokens port.To
 
 // Login implements [port.AuthService].
 func (s *Service) Login(ctx context.Context, cmd port.LoginCommand) (*port.AccessToken, error) {
-	u, err := s.users.FindByEmail(ctx, cmd.Email)
+	u, err := s.findByIdentifier(ctx, cmd.Identifier)
 	if err != nil {
 		if errors.Is(err, userdomain.ErrNotFound) {
 			s.hasher.Matches(s.dummyHash, cmd.Password) // ทิ้งผล แค่ให้ใช้เวลาเท่ากัน
@@ -47,20 +48,32 @@ func (s *Service) Login(ctx context.Context, cmd port.LoginCommand) (*port.Acces
 	}
 	return &tok, nil
 }
+func (s *Service) findByIdentifier(ctx context.Context, identifier string) (*userdomain.User, error) {
+	id := strings.ToLower(strings.TrimSpace(identifier))
+	if strings.Contains(id, "@") {
+		return s.users.FindByEmail(ctx, id)
+	}
+	return s.users.FindByUsername(ctx, id)
+}
 
 // Register implements [port.AuthService].
 func (s *Service) Register(ctx context.Context, cmd port.RegisterCommand) (*userdomain.User, error) {
+	username, err := userdomain.ParseUsername(cmd.Username)
+	if err != nil {
+		return nil, err
+	}
+
 	hash, err := s.hasher.Hash(cmd.Password)
 	if err != nil {
 		return nil, fmt.Errorf("hash password: %w", err)
 	}
 
 	u := &userdomain.User{
-		Username: cmd.Username,
+		Username: username,
 		Email:    cmd.Email,
 		Password: hash,
 	}
-	// อีเมลซ้ำให้พึ่ง unique constraint (กัน race) แล้วให้ repo แปลงเป็น ErrEmailTaken
+
 	if err := s.users.Create(ctx, u); err != nil {
 		return nil, err
 	}

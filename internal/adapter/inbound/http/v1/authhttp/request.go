@@ -12,7 +12,7 @@ type RegisterRequest struct {
 }
 
 func (r *RegisterRequest) Normalize() {
-	r.Username = strings.TrimSpace(r.Username)
+	r.Username = strings.ToLower(strings.TrimSpace(r.Username))
 	r.Email = strings.ToLower(strings.TrimSpace(r.Email))
 }
 
@@ -21,14 +21,14 @@ func (r RegisterRequest) toCommand() authport.RegisterCommand {
 }
 
 type LoginRequest struct {
-	Email    string `json:"email" validate:"required,email"`
-	Password string `json:"password" validate:"required,maxbytes=72"`
+	Identifier string `json:"identifier" validate:"required,max=254"`
+	Password   string `json:"password" validate:"required,maxbytes=72"`
 }
 
 func (r *LoginRequest) Normalize() {
-	r.Email = strings.ToLower(strings.TrimSpace(r.Email))
+	r.Identifier = strings.ToLower(strings.TrimSpace(r.Identifier))
 }
 
 func (r LoginRequest) toCommand() authport.LoginCommand {
-	return authport.LoginCommand{Email: r.Email, Password: r.Password}
+	return authport.LoginCommand{Identifier: r.Identifier, Password: r.Password}
 }
