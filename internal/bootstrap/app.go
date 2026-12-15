@@ -24,9 +24,9 @@ func NewApp(cfg *config.Config, db *gorm.DB, log *slog.Logger) (*fiber.App, erro
 	}
 
 	authMW := middleware.Auth(svcs.Tokens)
-
 	return httpadapter.NewApp(
 		log,
+		cfg.CORSAllowedOrigins,
 		httpadapter.Group{
 			Prefix: "/api/v1",
 			Registrars: []httpadapter.RouteRegistrar{

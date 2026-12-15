@@ -4,8 +4,10 @@ import (
 	"LoTToDo-GoFiber/internal/adapter/inbound/http/httpx"
 	"LoTToDo-GoFiber/internal/adapter/inbound/http/middleware"
 	"log/slog"
+	"strings"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/cors"
 	"github.com/gofiber/fiber/v2/middleware/logger"
 	"github.com/gofiber/fiber/v2/middleware/recover"
 )
@@ -25,7 +27,7 @@ type Group struct {
 	Registrars []RouteRegistrar
 }
 
-func NewApp(log *slog.Logger, groups ...Group) *fiber.App {
+func NewApp(log *slog.Logger, allowedOrigins []string, groups ...Group) *fiber.App {
 	var mappers []httpx.ErrorMapper
 	for _, g := range groups {
 		for _, r := range g.Registrars {
@@ -36,6 +38,15 @@ func NewApp(log *slog.Logger, groups ...Group) *fiber.App {
 	}
 
 	app := fiber.New(fiber.Config{ErrorHandler: middleware.NewErrorHandler(log, mappers...)})
+	if len(allowedOrigins) > 0 {
+		app.Use(cors.New((cors.Config{
+			AllowOrigins:     strings.Join(allowedOrigins, ","),
+			AllowMethods:     "GET,POST,PUT,PATCH,DELETE,OPTIONS",
+			AllowHeaders:     "Origin,Content-Type,Accept,Authorization",
+			AllowCredentials: false,
+			MaxAge:           600,
+		})))
+	}
 	app.Use(logger.New(), recover.New())
 
 	app.Get("/healthz", func(c *fiber.Ctx) error {
