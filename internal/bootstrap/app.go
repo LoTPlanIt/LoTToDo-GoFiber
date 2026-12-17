@@ -2,6 +2,8 @@ package bootstrap
 
 import (
 	httpadapter "LoTToDo-GoFiber/internal/adapter/inbound/http"
+	"LoTToDo-GoFiber/internal/adapter/inbound/http/legacyhttp"
+	authLegacy "LoTToDo-GoFiber/internal/adapter/inbound/http/legacyhttp/authhttp"
 	"LoTToDo-GoFiber/internal/adapter/inbound/http/middleware"
 	authv1 "LoTToDo-GoFiber/internal/adapter/inbound/http/v1/authhttp"
 	userv1 "LoTToDo-GoFiber/internal/adapter/inbound/http/v1/userhttp"
@@ -33,6 +35,13 @@ func NewApp(cfg *config.Config, db *gorm.DB, log *slog.Logger) (*fiber.App, erro
 				authv1.NewAuthHandler(svcs.Auth),
 				userv1.NewUserHandler(svcs.User, authMW),
 				// producthttp.NewProductHandler(svcs.Product),
+			},
+		},
+		httpadapter.Group{
+			Prefix:     "/api/legacy",
+			Middleware: []fiber.Handler{legacyhttp.ErrorMiddleware(log)},
+			Registrars: []httpadapter.RouteRegistrar{
+				authLegacy.NewAuthHandler(svcs.Auth),
 			},
 		},
 	), nil
