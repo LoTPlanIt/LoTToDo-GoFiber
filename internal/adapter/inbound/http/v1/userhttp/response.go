@@ -16,7 +16,7 @@ func toUserResponse(u *domain.User) UserResponse {
 	return UserResponse{
 		ID:        u.ID,
 		Email:     u.Email,
-		Name:      u.Name,
+		Name:      u.Username,
 		CreatedAt: u.CreatedAt,
 	}
 }

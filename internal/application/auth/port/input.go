@@ -8,14 +8,14 @@ import (
 
 /* --------------------------------- Command -------------------------------- */
 type RegisterCommand struct {
-	Name     string
+	Username string
 	Email    string
 	Password string
 }
 
 type LoginCommand struct {
-	Email    string
-	Password string
+	Identifier string
+	Password   string
 }
 
 /* --------------------------------- Result --------------------------------- */

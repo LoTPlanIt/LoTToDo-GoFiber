@@ -9,6 +9,7 @@ import (
 // userrepo เป็นตัว implement
 type UserStore interface {
 	Create(ctx context.Context, u *userdomain.User) error
+	FindByUsername(ctx context.Context, username string) (*userdomain.User, error)
 	FindByEmail(ctx context.Context, email string) (*userdomain.User, error)
 }
 
